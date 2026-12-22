@@ -1,6 +1,6 @@
 # Файловый менеджер + (Dev Edition)
 
-[![Android CI](https://github.com/PuskSoft/file-manager-plus-dev/actions/workflows/android.yml/badge.svg)](https://github.com/PuskSoft/file-manager-plus-dev/actions/workflows/android.yml)
+[![Android CI](https://github.com/dimaonuk39-sudo/file-manager-plus-dev/actions/workflows/android.yml/badge.svg)](https://github.com/dimaonuk39-sudo/file-manager-plus-dev/actions/workflows/android.yml)
 
 **PuskSoft** — корпорация-разработчик. © 2026 PuskSoft. Лицензия MIT.
 
@@ -130,18 +130,18 @@ Android-контекстных зависимостей, кроме `AndroidView
 
 ## Публикация на GitHub
 
-Репозиторий уже инициализирован (`git init`, ветка `main`, первый коммит). Осталось создать удалённый
-репозиторий и отправить код:
+Репозиторий опубликован: **https://github.com/dimaonuk39-sudo/file-manager-plus-dev**
+(владелец — аккаунт `dimaonuk39-sudo`, бренд и copyright — **PuskSoft**).
 
-1. Создайте организацию **PuskSoft** на GitHub (если её ещё нет: аватар → Your organizations → New organization) —
-   либо используйте личный аккаунт, тогда в ссылках ниже замените `PuskSoft` на свой логин.
-2. Создайте в ней пустой публичный репозиторий `file-manager-plus-dev`
-   (без README, .gitignore и лицензии — они уже есть в проекте).
-3. Привяжите его и отправьте ветку:
+Если появится организация GitHub **PuskSoft**, репозиторий можно перенести в неё без потери истории:
+**Settings → General → Danger Zone → Transfer ownership**, после чего поправить ссылки в бейдже и README.
+
+Локальная разработка:
 
 ```powershell
-git remote add origin https://github.com/PuskSoft/file-manager-plus-dev.git
-git push -u origin main
+git clone https://github.com/dimaonuk39-sudo/file-manager-plus-dev.git
+cd file-manager-plus-dev
+.\gradlew.bat assembleDebug
 ```
 
 ### CI и релизы
