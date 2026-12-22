@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <!-- Карта памяти со срезанным углом -->
+    <path
+        android:fillColor="#37474F"
+        android:pathData="M15,6 h14 l9,9 v25 a2,2 0 0 1 -2,2 h-21 a2,2 0 0 1 -2,-2 v-32 a2,2 0 0 1 2,-2 z" />
+    <!-- Жёлтые контакты -->
+    <path
+        android:fillColor="#FFC107"
+        android:pathData="M17,10 h2.4 v7 h-2.4 z M21,10 h2.4 v7 h-2.4 z M25,10 h2.4 v7 h-2.4 z M20,20 h2.4 v6 h-2.4 z M24,20 h2.4 v6 h-2.4 z M28,20 h2.4 v6 h-2.4 z" />
+</vector>

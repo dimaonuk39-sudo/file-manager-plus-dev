@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <!-- Фиолетовая рамка картины в скруглённом квадрате -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M13,8 h22 a6,6 0 0 1 6,6 v20 a6,6 0 0 1 -6,6 h-22 a6,6 0 0 1 -6,-6 v-20 a6,6 0 0 1 6,-6 z"
+        android:strokeColor="#7E57C2"
+        android:strokeWidth="3.2" />
+    <!-- Горы -->
+    <path
+        android:fillColor="#7E57C2"
+        android:pathData="M12,34 L19,23 L25,30 L29,25 L36,34 z" />
+    <!-- Солнце -->
+    <path
+        android:fillColor="#7E57C2"
+        android:pathData="M27.5,16 a2.6,2.6 0 1 0 5.2,0 a2.6,2.6 0 1 0 -5.2,0 z" />
+</vector>

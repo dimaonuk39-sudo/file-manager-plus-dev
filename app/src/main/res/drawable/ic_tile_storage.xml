@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <!-- Корпус накопителя -->
+    <path
+        android:fillColor="#8A8F98"
+        android:pathData="M10,9 h28 a4,4 0 0 1 4,4 v22 a4,4 0 0 1 -4,4 h-28 a4,4 0 0 1 -4,-4 v-22 a4,4 0 0 1 4,-4 z" />
+    <!-- Светлая верхняя панель -->
+    <path
+        android:fillColor="#ECEFF1"
+        android:pathData="M11,13 h26 a1.5,1.5 0 0 1 1.5,1.5 v8 a1.5,1.5 0 0 1 -1.5,1.5 h-26 a1.5,1.5 0 0 1 -1.5,-1.5 v-8 a1.5,1.5 0 0 1 1.5,-1.5 z" />
+    <!-- Зелёный индикатор -->
+    <path
+        android:fillColor="#2ECC71"
+        android:pathData="M11.5,31 a2.5,2.5 0 1 0 5,0 a2.5,2.5 0 1 0 -5,0 z" />
+    <!-- Контакты -->
+    <path
+        android:fillColor="#ECEFF1"
+        android:pathData="M36,30 h2.5 v2.5 h-2.5 z M31,30 h2.5 v2.5 h-2.5 z" />
+</vector>

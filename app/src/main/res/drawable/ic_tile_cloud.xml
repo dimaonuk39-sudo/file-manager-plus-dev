@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <!-- Голубое облако -->
+    <path
+        android:fillColor="#42A5F5"
+        android:pathData="M15.5,37 h18.5 a8.5,8.5 0 0 0 1.5,-16.87 a11.5,11.5 0 0 0 -22.1,-2.6 A9.8,9.8 0 0 0 15.5,37 z" />
+</vector>

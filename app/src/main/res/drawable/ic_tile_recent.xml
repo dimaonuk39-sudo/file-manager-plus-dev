@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <!-- Серо-синие часы -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M24,9 a15,15 0 1 0 0.01,0 z"
+        android:strokeColor="#607D8B"
+        android:strokeWidth="3.6" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M24,15 v9.5 l6,4"
+        android:strokeColor="#607D8B"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="3.4" />
+</vector>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="top_bar">#1F1F1F</color>
+    <color name="crown_orange">#FFA000</color>
+    <color name="white">#FFFFFF</color>
+    <color name="ic_launcher_background">#1F1F1F</color>
+</resources>
