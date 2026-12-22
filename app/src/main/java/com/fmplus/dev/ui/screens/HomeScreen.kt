@@ -19,7 +19,13 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -65,16 +71,30 @@ fun HomeScreen(
     onTileClick: (TileAction) -> Unit
 ) {
     val context = LocalContext.current
-    val primaryInfo = remember { FileRepository.primaryStorageInfo() }
-    val sdRoot = remember { FileRepository.sdCardRoot(context) }
-    val sdInfo = remember { if (sdRoot != null) FileRepository.sdCardInfo(context) else null }
+    // Данные о хранилищах читаются в фоне (StatFs / getExternalFilesDirs — дисковые операции),
+    // чтобы главный экран открывался мгновенно.
+    var primaryInfo by remember { mutableStateOf<StorageInfo?>(null) }
+    var sdRoot by remember { mutableStateOf<String?>(null) }
+    var sdInfo by remember { mutableStateOf<StorageInfo?>(null) }
+    var sdChecked by remember { mutableStateOf(false) }
 
-    val tiles = remember(primaryInfo, sdRoot, sdInfo) {
+    LaunchedEffect(Unit) {
+        withContext(Dispatchers.IO) {
+            primaryInfo = FileRepository.primaryStorageInfo()
+            val root = FileRepository.sdCardRoot(context)
+            sdRoot = root
+            sdInfo = if (root != null) FileRepository.storageInfo(root) else null
+        }
+        sdChecked = true
+    }
+
+    val tiles = remember(primaryInfo, sdRoot, sdInfo, sdChecked) {
         buildHomeTiles(
             primaryPath = com.fmplus.dev.data.model.Storages.primaryRoot,
             primaryInfo = primaryInfo,
             sdPath = sdRoot,
             sdInfo = sdInfo,
+            sdChecked = sdChecked,
             downloadsPath = com.fmplus.dev.data.model.Storages.primaryRoot + "/Download"
         )
     }
@@ -120,11 +140,11 @@ private fun HomeTileView(tile: HomeTile, onClick: () -> Unit) {
             .clickable(onClick = onClick)
             .padding(vertical = 14.dp, horizontal = 4.dp)
     ) {
-        Icon(
+        androidx.compose.foundation.Image(
             painter = painterResource(id = tile.icon),
             contentDescription = tile.title,
-            tint = androidx.compose.ui.graphics.Color.Unspecified,
-            modifier = Modifier.size(54.dp)
+            modifier = Modifier.size(50.dp),
+            contentScale = androidx.compose.ui.layout.ContentScale.Fit
         )
         Spacer(Modifier.height(8.dp))
         Text(
@@ -158,20 +178,22 @@ private fun buildHomeTiles(
     primaryInfo: StorageInfo?,
     sdPath: String?,
     sdInfo: StorageInfo?,
+    sdChecked: Boolean,
     downloadsPath: String
 ): List<HomeTile> = listOf(
-    HomeTile("storage", "Основная память", R.drawable.ic_tile_storage, primaryInfo?.formatPair(), TileAction.Browse(primaryPath)),
-    HomeTile("sdcard", "SD-карта", R.drawable.ic_tile_sdcard, sdInfo?.formatPair() ?: "не найдена", TileAction.Browse(sdPath ?: primaryPath)),
-    HomeTile("system", "Система", R.drawable.ic_tile_system, null, TileAction.Browse("/")),
-    HomeTile("downloads", "Загрузки", R.drawable.ic_tile_downloads, null, TileAction.Browse(downloadsPath)),
-    HomeTile("photos", "Фото", R.drawable.ic_tile_photos, null, TileAction.Browse(primaryPath, FileCategory.PHOTO)),
-    HomeTile("audio", "Аудио", R.drawable.ic_tile_audio, null, TileAction.Browse(primaryPath, FileCategory.AUDIO)),
-    HomeTile("video", "Видео", R.drawable.ic_tile_video, null, TileAction.Browse(primaryPath, FileCategory.VIDEO)),
-    HomeTile("docs", "Документы", R.drawable.ic_tile_docs, null, TileAction.Browse(primaryPath, FileCategory.DOCS)),
-    HomeTile("apps", "Программы", R.drawable.ic_tile_apps, null, TileAction.Browse(primaryPath, FileCategory.APPS)),
-    HomeTile("recent", "Новые файлы", R.drawable.ic_tile_recent, null, TileAction.Browse(primaryPath, FileCategory.RECENT)),
-    HomeTile("cloud", "Облако", R.drawable.ic_tile_cloud, null, TileAction.Remotes),
-    HomeTile("traces", "Удалённые следы", R.drawable.ic_tile_traces, null, TileAction.Trash),
-    HomeTile("network", "Доступ из сети", R.drawable.ic_tile_network, null, TileAction.Remotes),
+    // Иконки плиток — из набора File Manager Plus (file_manager_plus_icons.zip)
+    HomeTile("storage", "Основная память", R.drawable.icon_folder_full, primaryInfo?.formatPair() ?: "…", TileAction.Browse(primaryPath)),
+    HomeTile("sdcard", "SD-карта", R.drawable.ic_folder_open, sdInfo?.formatPair() ?: if (sdChecked) "не найдена" else "…", TileAction.Browse(sdPath ?: primaryPath)),
+    HomeTile("system", "Система", R.drawable.icon_folder_system, null, TileAction.Browse("/")),
+    HomeTile("downloads", "Загрузки", R.drawable.icon_folder_download, null, TileAction.Browse(downloadsPath)),
+    HomeTile("photos", "Фото", R.drawable.icon_file_image, null, TileAction.Browse(primaryPath, FileCategory.PHOTO)),
+    HomeTile("audio", "Аудио", R.drawable.icon_file_music, null, TileAction.Browse(primaryPath, FileCategory.AUDIO)),
+    HomeTile("video", "Видео", R.drawable.icon_file_video, null, TileAction.Browse(primaryPath, FileCategory.VIDEO)),
+    HomeTile("docs", "Документы", R.drawable.icon_file_document, null, TileAction.Browse(primaryPath, FileCategory.DOCS)),
+    HomeTile("apps", "Программы", R.drawable.icon_file_apk, null, TileAction.Browse(primaryPath, FileCategory.APPS)),
+    HomeTile("recent", "Новые файлы", R.drawable.ic_ab_file, null, TileAction.Browse(primaryPath, FileCategory.RECENT)),
+    HomeTile("cloud", "Облако", R.drawable.icon_folder_webdav, null, TileAction.Remotes),
+    HomeTile("traces", "Удалённые следы", R.drawable.icon_file_archive, null, TileAction.Trash),
+    HomeTile("network", "Доступ из сети", R.drawable.icon_folder_lan, null, TileAction.Remotes),
     HomeTile("trash", "Корзина", R.drawable.ic_tile_trash, null, TileAction.Trash)
 )

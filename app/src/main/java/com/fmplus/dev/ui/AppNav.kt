@@ -122,7 +122,6 @@ fun AppRoot() {
                     initialCategory = category,
                     onMenu = openDrawer,
                     onBack = goBack,
-                    onOpenFolder = { p -> navController.navigate(Routes.explorer(p)) },
                     onOpenEditor = { p -> navController.navigate(Routes.editor(p)) }
                 )
             }

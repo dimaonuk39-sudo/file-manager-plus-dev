@@ -408,7 +408,7 @@ private fun SafRow(entry: SafViewModel.SafEntry, onClick: () -> Unit, onDelete: 
         modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(start = 16.dp, end = 4.dp, top = 10.dp, bottom = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        ItemIcon(kind = FileKinds.of(entry.name, entry.isDirectory), size = 30)
+        ItemIcon(kind = FileKinds.of(entry.name, entry.isDirectory), name = entry.name, isDirectory = entry.isDirectory, size = 32)
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             Text(entry.name, fontSize = 15.sp, color = TextPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)

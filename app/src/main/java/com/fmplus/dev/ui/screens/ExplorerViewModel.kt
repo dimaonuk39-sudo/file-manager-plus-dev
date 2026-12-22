@@ -61,7 +61,8 @@ class ExplorerViewModel(app: Application) : AndroidViewModel(app) {
                     it.copy(sortMode = s.sortMode, showHidden = s.showHidden, showSystem = s.showSystem)
                 }
                 val flagsChanged = prev.showHidden != s.showHidden || prev.showSystem != s.showSystem
-                if (started && (prev.sortMode != s.sortMode || flagsChanged)) {
+                // Смена сортировки не требует повторного чтения каталога — сортируем уже загруженный список.
+                if (started && flagsChanged) {
                     if (prev.searchActive && prev.query.isNotBlank()) runSearch(prev.query)
                     else launchLoad()
                 }
@@ -178,20 +179,16 @@ class ExplorerViewModel(app: Application) : AndroidViewModel(app) {
     // ------------------------------------------------------------ сортировка
 
     fun setSortMode(mode: SortMode) {
-        viewModelScope.launch {
-            settingsRepo.setSortMode(mode)
-            val s = _state.value
-            if (s.category == null) launchLoad()
-            else {
-                // категории тоже сортируем (кроме «Новые файлы» — там порядок по дате)
-                _state.update { st ->
-                    val sorted = if (st.category == FileCategory.RECENT) st.items.sortedByDescending { it.lastModified }
-                    else FileRepository.sort(st.items, mode)
-                    st.copy(items = sorted)
-                }
-            }
-            if (s.searchActive && s.query.isNotBlank()) runSearch(s.query)
+        val s = _state.value
+        if (s.sortMode == mode) return
+        // Мгновенная сортировка уже загруженного списка без повторного чтения диска.
+        _state.update { st ->
+            val sorted = if (st.category == FileCategory.RECENT) st.items.sortedByDescending { it.lastModified }
+            else FileRepository.sort(st.items, mode)
+            val sortedSearch = if (st.searchResults.isEmpty()) st.searchResults else if (st.category == FileCategory.RECENT) st.searchResults.sortedByDescending { it.lastModified } else FileRepository.sort(st.searchResults, mode)
+            st.copy(sortMode = mode, items = sorted, searchResults = sortedSearch)
         }
+        viewModelScope.launch { settingsRepo.setSortMode(mode) }
     }
 
     // ------------------------------------------------------------- операции

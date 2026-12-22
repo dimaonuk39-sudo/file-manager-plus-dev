@@ -70,13 +70,18 @@ app/src/main/java/com/fmplus/dev/
         └── SafScreen.kt + SafViewModel
 ```
 
-Ресурсы:
-- `res/drawable/ic_tile_*.xml` — 14 векторных иконок плиток главного экрана;
-- `res/drawable/ic_crown.xml` — корона в TopAppBar;
-- `res/drawable-xhdpi-v4/*.png`, `res/drawable-mdpi-v4/*.png` — дополнительные иконки файлов из архива `file_manager_plus_icons.zip`.
+Ресурсы (набор иконок File Manager Plus из `file_manager_plus_icons.zip`):
+- `res/drawable-xhdpi-v4/*.png`, `res/drawable-mdpi-v4/*.png` — иконки папок (загрузки, камера, FTP, SFTP, WebDAV, LAN,
+  сервер, системная, полная, пустая) и файлов (изображения, музыка, видео, PDF, Word, Excel, PowerPoint, текст,
+  архивы, книги, Google-документы и др.);
+- `res/drawable/*.xml` — векторные иконки `icon_file_apk`, `icon_file_link`, `icon_folder_system`, `icon_folder_server`,
+  `ic_v_pdf`, `ic_folder`, `ic_folder_open`, `ic_folder_settings`, `ic_ab_file`, `ic_ab_folder`, `ic_video`,
+  `ic_audiotrack`, восстановленные из бинарного (скомпилированного) XML исходного APK и очищенные для сборки;
+- `res/drawable/ic_tile_trash.xml`, `res/drawable/ic_crown.xml` — корзина и корона в TopAppBar;
+- `res/drawable/ic_tile_*.xml` — резервные векторные иконки плиток.
 
-> Примечание: XML-файлы внутри `file_manager_plus_icons.zip` являются скомпилированным бинарным XML из APK
-> и не могут использоваться как исходники ресурсов, поэтому они не копировались в `res/drawable`.
+Иконки из набора используются в плитках главного экрана, в списках проводника, удалённом браузере, SAF-хранилище и
+профилях подключений (см. `fileIconRes` / `ItemIcon` в `ui/components/Common.kt`).
 
 ## Сборка
 

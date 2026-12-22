@@ -45,10 +45,28 @@ object FileRepository {
 
     fun list(dir: File, showHidden: Boolean, showSystem: Boolean): List<FileItem> {
         val files = dir.listFiles() ?: return emptyList()
-        return files.asSequence()
-            .map { toItem(it) }
-            .filter { visible(it, showHidden, showSystem) }
-            .toList()
+        val out = ArrayList<FileItem>(files.size)
+        for (f in files) {
+            val name = f.name
+            if (name.isEmpty()) continue
+            val hidden = name.startsWith(".")
+            if (hidden) {
+                if (!(showHidden || showSystem)) continue
+            } else if (name in hiddenSystemNames && !showSystem) continue
+            val isDir = f.isDirectory
+            out.add(
+                FileItem(
+                    path = f.absolutePath,
+                    name = name,
+                    isDirectory = isDir,
+                    size = if (isDir) 0L else f.length(),
+                    lastModified = f.lastModified(),
+                    isHidden = hidden,
+                    kind = if (isDir) FileKind.FOLDER else FileKinds.of(name, false)
+                )
+            )
+        }
+        return out
     }
 
     private fun visible(item: FileItem, showHidden: Boolean, showSystem: Boolean): Boolean = when {
@@ -103,23 +121,35 @@ object FileRepository {
         val queue = ArrayDeque<Pair<File, Int>>()
         roots.forEach { queue.add(it to 0) }
         var visited = 0
-        val skipDirs = setOf("Android/data", "Android/obb", "Android/media", "Android/miui")
-        while (queue.isNotEmpty() && visited < 40000 && result.size < maxFiles) {
+        // Служебные каталоги, обход которых только замедляет скан (Android/ целиком: data, obb, media и т.д.)
+        val skipDirsLower = setOf(
+            "android", "lost+found", "lost.dir", "\$recycle.bin", "system volume information", ".android_secure", ".thumbnails", ".trash"
+        )
+        while (queue.isNotEmpty() && visited < 25000 && result.size < maxFiles) {
             val (dir, depth) = queue.removeFirst()
             val children = dir.listFiles() ?: continue
             for (f in children) {
                 visited++
-                val item = toItem(f)
-                if (!visible(item, showHidden, showSystem)) continue
+                val name = f.name
+                if (name.isEmpty()) continue
+                val hidden = name.startsWith(".")
+                if (hidden) {
+                    if (!(showHidden || showSystem)) continue
+                } else if (name in hiddenSystemNames && !showSystem) continue
                 if (f.isDirectory) {
-                    if (depth < 12 && f.canRead() && !f.name.startsWith(".")) {
-                        val rel = f.absolutePath.substringAfter("Android/", "")
-                        if (!skipDirs.any { f.absolutePath.endsWith("/$it") || rel == it }) {
-                            queue.add(f to depth + 1)
-                        }
+                    if (depth < 10 && !hidden && name.lowercase(Locale.ROOT) !in skipDirsLower) {
+                        queue.add(f to depth + 1)
                     }
-                } else if (onItem(item, f)) {
-                    result.add(item)
+                } else {
+                    val item = FileItem(
+                        path = f.absolutePath,
+                        name = name,
+                        isDirectory = false,
+                        size = f.length(),
+                        lastModified = f.lastModified(),
+                        isHidden = hidden
+                    )
+                    if (onItem(item, f)) result.add(item)
                 }
             }
         }
@@ -183,6 +213,65 @@ object FileRepository {
         return result
     }
 
+    /**
+     * Быстрый скан любых файлов (документы, программы, новые файлы) через единый индекс MediaStore.Files.
+     * Работает за миллисекунды вместо обхода всего дерева каталогов.
+     */
+    fun scanFilesStore(context: Context, category: FileCategory, showHidden: Boolean): List<FileItem> {
+        val uri = android.provider.MediaStore.Files.getContentUri("external")
+        val colData = android.provider.MediaStore.Files.FileColumns.DATA
+        val colName = android.provider.MediaStore.Files.FileColumns.DISPLAY_NAME
+        val colSize = android.provider.MediaStore.Files.FileColumns.SIZE
+        val colDate = android.provider.MediaStore.Files.FileColumns.DATE_MODIFIED
+        val limit = if (category == FileCategory.RECENT) 200 else 500
+        val nowSec = System.currentTimeMillis() / 1000L
+        val selection: String?
+        val selectionArgs: Array<String>?
+        when (category) {
+            FileCategory.RECENT -> {
+                selection = "$colDate >= ?"
+                selectionArgs = arrayOf((nowSec - 7L * 24 * 3600).toString())
+            }
+            FileCategory.APPS -> {
+                selection = "LOWER($colName) LIKE ? OR LOWER($colName) LIKE ?"
+                selectionArgs = arrayOf("%.apk", "%.xapk")
+            }
+            else -> {
+                selection = null
+                selectionArgs = null
+            }
+        }
+        val result = ArrayList<FileItem>()
+        try {
+            context.contentResolver.query(
+                uri,
+                arrayOf(colData, colName, colSize, colDate),
+                selection,
+                selectionArgs,
+                "$colDate DESC"
+            )?.use { c ->
+                while (c.moveToNext() && result.size < limit) {
+                    val path = c.getString(0) ?: continue
+                    val name = c.getString(1) ?: continue
+                    if (name.startsWith(".") && !showHidden) continue
+                    val kind = FileKinds.of(name, false)
+                    val item = FileItem(
+                        path = path,
+                        name = name,
+                        isDirectory = false,
+                        size = c.getLong(2),
+                        lastModified = c.getLong(3) * 1000L,
+                        isHidden = name.startsWith("."),
+                        kind = kind
+                    )
+                    if (category.matches(item)) result.add(item)
+                }
+            }
+        } catch (_: Throwable) {
+        }
+        return result
+    }
+
     fun scanCategory(
         context: Context,
         category: FileCategory,
@@ -192,6 +281,13 @@ object FileRepository {
         if (category == FileCategory.PHOTO || category == FileCategory.AUDIO || category == FileCategory.VIDEO) {
             val viaMediaStore = scanMediaStore(context, category, showHidden)
             if (viaMediaStore.isNotEmpty()) return viaMediaStore
+        }
+        if (category == FileCategory.DOCS || category == FileCategory.APPS || category == FileCategory.RECENT) {
+            val viaFilesStore = scanFilesStore(context, category, showHidden)
+            if (viaFilesStore.isNotEmpty()) {
+                return if (category == FileCategory.RECENT) viaFilesStore.sortedByDescending { it.lastModified }
+                else viaFilesStore.sortedByDescending { it.lastModified }
+            }
         }
         val roots = buildList {
             File(Storages.primaryRoot).takeIf { it.exists() }?.let { add(it) }

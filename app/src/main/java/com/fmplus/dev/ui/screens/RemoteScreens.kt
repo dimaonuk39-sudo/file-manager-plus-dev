@@ -132,12 +132,12 @@ class RemoteViewModel(app: Application) : AndroidViewModel(app) {
     }
 }
 
-private fun typeIcon(type: RemoteType): ImageVector = when (type) {
-    RemoteType.HTTP -> Icons.Default.Http
-    RemoteType.WEBDAV -> Icons.Default.Cloud
-    RemoteType.FTP, RemoteType.FTPS -> Icons.Default.Folder
-    RemoteType.SFTP -> Icons.Default.Terminal
-    RemoteType.SMB -> Icons.Default.Dns
+private fun typeIconRes(type: RemoteType): Int = when (type) {
+    RemoteType.HTTP -> com.fmplus.dev.R.drawable.icon_folder_webdav
+    RemoteType.WEBDAV -> com.fmplus.dev.R.drawable.icon_folder_webdav
+    RemoteType.FTP, RemoteType.FTPS -> com.fmplus.dev.R.drawable.icon_folder_ftp
+    RemoteType.SFTP -> com.fmplus.dev.R.drawable.icon_folder_sftp
+    RemoteType.SMB -> com.fmplus.dev.R.drawable.icon_folder_lan
 }
 
 private fun typeColor(type: RemoteType): Color = when (type) {
@@ -240,10 +240,15 @@ private fun ProfileRow(profile: RemoteProfile, onClick: () -> Unit, onEdit: () -
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
-            modifier = Modifier.size(38.dp).clip(RoundedCornerShape(10.dp)).background(typeColor(profile.type).copy(alpha = 0.14f)),
+            modifier = Modifier.size(42.dp).clip(RoundedCornerShape(10.dp)).background(typeColor(profile.type).copy(alpha = 0.10f)),
             contentAlignment = Alignment.Center
         ) {
-            Icon(typeIcon(profile.type), contentDescription = null, tint = typeColor(profile.type), modifier = Modifier.size(22.dp))
+            androidx.compose.foundation.Image(
+                painter = androidx.compose.ui.res.painterResource(typeIconRes(profile.type)),
+                contentDescription = null,
+                modifier = Modifier.size(34.dp),
+                contentScale = androidx.compose.ui.layout.ContentScale.Fit
+            )
         }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
@@ -752,7 +757,7 @@ private fun RemoteEntryRow(
             .padding(start = 16.dp, end = 4.dp, top = 10.dp, bottom = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        ItemIcon(kind = FileKinds.of(entry.name, entry.isDirectory), size = 30)
+        ItemIcon(kind = FileKinds.of(entry.name, entry.isDirectory), name = entry.name, isDirectory = entry.isDirectory, size = 32)
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             Text(entry.name, fontSize = 15.sp, color = TextPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)

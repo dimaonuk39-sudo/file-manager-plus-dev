@@ -143,6 +143,67 @@ fun FmTopBar(
     )
 }
 
+/**
+ * Иконка из набора File Manager Plus (file_manager_plus_icons.zip):
+ * PNG из drawable-xhdpi-v4 + векторные иконки, восстановленные из бинарного XML.
+ */
+@androidx.annotation.DrawableRes
+fun fileIconRes(name: String, isDirectory: Boolean, kind: FileKind): Int {
+    if (isDirectory) {
+        return when (name.lowercase()) {
+            "download", "downloads", "загрузки" -> R.drawable.icon_folder_download
+            "dcim", "camera", "камера" -> R.drawable.icon_folder_camera
+            "system", "vendor", "etc", "proc", "data" -> R.drawable.icon_folder_system
+            else -> R.drawable.icon_folder_full
+        }
+    }
+    val ext = name.substringAfterLast('.', "").lowercase()
+    return when (ext) {
+        // Изображения
+        "jpg", "jpeg", "png", "webp", "bmp", "gif", "tiff", "tif", "ico" -> R.drawable.icon_file_image
+        "heic", "heif", "raw", "dng", "svg", "psd", "ai" -> R.drawable.icon_file_image_extra
+        // Аудио
+        "mp3", "wav", "ogg", "aac", "m4a", "wma", "mid", "midi", "amr" -> R.drawable.icon_file_music
+        "flac", "opus", "ape", "alac", "dsf" -> R.drawable.icon_file_music_extra
+        // Видео
+        "mp4", "mkv", "avi", "mov", "3gp", "webm", "flv", "ts", "m4v", "wmv", "mpg", "mpeg", "rmvb" -> R.drawable.icon_file_video
+        // Документы
+        "pdf", "djvu" -> R.drawable.ic_v_pdf
+        "doc", "docx", "odt", "rtf", "wps" -> R.drawable.icon_file_word
+        "xls", "xlsx", "ods", "csv", "numbers" -> R.drawable.icon_file_excel
+        "ppt", "pptx", "odp", "key" -> R.drawable.icon_file_powerpoint
+        "fb2", "epub", "mobi", "azw", "azw3", "cbr", "cbz", "txt.eb" -> R.drawable.icon_file_ebook
+        "gdoc" -> R.drawable.icon_file_gdoc
+        "gsheet" -> R.drawable.icon_file_gsheet
+        "gslides" -> R.drawable.icon_file_gslides
+        "gdraw" -> R.drawable.icon_file_gdraw
+        "gform" -> R.drawable.icon_file_gform
+        // Архивы
+        "zip", "rar", "7z", "tar", "gz", "bz2", "xz", "jar", "apks", "apkm", "iso", "zst", "lz4" -> R.drawable.icon_file_archive
+        // Программы
+        "apk", "xapk", "apkx" -> R.drawable.icon_file_apk
+        // Код и текст
+        "json", "xml", "yaml", "yml", "html", "htm", "css", "js", "ts", "jsx", "tsx", "kt", "kts", "java",
+        "py", "c", "cpp", "h", "hpp", "cs", "go", "rs", "php", "rb", "sql", "sh", "bash", "zsh", "bat",
+        "cmd", "ps1", "gradle", "toml", "properties", "ini", "conf", "cfg", "env", "log", "srt", "nfo", "lst",
+        "txt", "text", "md", "markdown" -> R.drawable.icon_file_plaintext
+        // Ярлыки
+        "lnk", "url", "desktop", "webloc" -> R.drawable.icon_file_link
+        else -> if (kind == FileKind.OTHER) R.drawable.ic_ab_file else R.drawable.icon_file_document
+    }
+}
+
+/** Иконка файла/папки из поставленного набора иконок File Manager Plus. */
+@Composable
+fun ItemIcon(kind: FileKind, name: String = "", isDirectory: Boolean = kind == FileKind.FOLDER, modifier: Modifier = Modifier, size: Int = 26) {
+    androidx.compose.foundation.Image(
+        painter = painterResource(id = fileIconRes(name, isDirectory, kind)),
+        contentDescription = null,
+        modifier = modifier.size(size.dp),
+        contentScale = androidx.compose.ui.layout.ContentScale.Fit
+    )
+}
+
 fun kindIcon(kind: FileKind): ImageVector = when (kind) {
     FileKind.FOLDER -> Icons.Filled.Folder
     FileKind.IMAGE -> Icons.Filled.Image
@@ -259,13 +320,4 @@ fun SectionHeader(text: String) {
     )
 }
 
-/** Небольшая цветная иконка-бейдж для списков. */
-@Composable
-fun ItemIcon(kind: FileKind, modifier: Modifier = Modifier, size: Int = 26) {
-    Icon(
-        imageVector = kindIcon(kind),
-        contentDescription = null,
-        tint = kindTint(kind),
-        modifier = modifier.size(size.dp)
-    )
-}
+

@@ -73,6 +73,8 @@ fun EditorScreen(path: String, onBack: () -> Unit) {
 
     val language = remember(path) { languageOf(file.name) }
     val lineCount = remember(text) { if (text.isEmpty()) 1 else text.count { it == '\n' } + 1 }
+    // Размер в UTF-8 считаем один раз на изменение текста, а не при каждой перерисовке
+    val textSize = remember(text) { FileRepository.formatSize(text.toByteArray(Charsets.UTF_8).size.toLong()) }
 
     val save: () -> Unit = {
         if (!saving && dirty) {
@@ -101,7 +103,7 @@ fun EditorScreen(path: String, onBack: () -> Unit) {
         topBar = {
             FmTopBar(
                 title = file.name,
-                subtitle = "$language • строк: $lineCount • ${FileRepository.formatSize(text.toByteArray().size.toLong())}${if (dirty) " • изменён" else ""}",
+                subtitle = "$language • строк: $lineCount • $textSize${if (dirty) " • изменён" else ""}",
                 onBack = tryExit,
                 actions = {
                     IconButton(onClick = save, enabled = dirty && !saving) {

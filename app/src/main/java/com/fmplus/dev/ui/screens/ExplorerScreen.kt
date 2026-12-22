@@ -103,7 +103,6 @@ fun ExplorerScreen(
     initialCategory: FileCategory?,
     onMenu: () -> Unit,
     onBack: () -> Unit,
-    onOpenFolder: (String) -> Unit,
     onOpenEditor: (String) -> Unit
 ) {
     val state by vm.state.collectAsState()
@@ -188,7 +187,8 @@ fun ExplorerScreen(
                             item = item,
                             onClick = {
                                 when {
-                                    item.isDirectory -> onOpenFolder(item.path)
+                                    // Переход внутри того же экрана: без создания новой ViewModel и анимации перехода
+                                    item.isDirectory -> vm.open(item.path)
                                     FileKinds.isEditable(item.name) -> onOpenEditor(item.path)
                                     else -> openFileExternally(context, item)
                                 }
@@ -391,7 +391,7 @@ private fun FileRow(
             .padding(start = 16.dp, end = 4.dp, top = 10.dp, bottom = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        ItemIcon(kind = item.kind, size = 30)
+        ItemIcon(kind = item.kind, name = item.name, isDirectory = item.isDirectory, size = 32)
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             Text(item.name, fontSize = 15.sp, color = TextPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
