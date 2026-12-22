@@ -224,7 +224,7 @@ fun SettingsScreen(
         topBar = {
             FmTopBar(
                 title = "Настройки",
-                subtitle = "Файловый менеджер + • Dev Edition",
+                subtitle = "Файловый менеджер + • PuskSoft",
                 onMenu = onMenu,
                 onBack = onBack
             )
@@ -254,7 +254,7 @@ fun SettingsScreen(
             Divider(color = DividerColor)
             ActionRow(
                 title = "О приложении",
-                subtitle = "Файловый менеджер + (Dev Edition), версия 1.0.0. Kotlin • Jetpack Compose • Material 3",
+                subtitle = "Файловый менеджер + (Dev Edition), версия 1.0.0. Разработчик: корпорация PuskSoft. Kotlin • Jetpack Compose • Material 3",
                 onClick = {}
             )
             Divider(color = DividerColor)

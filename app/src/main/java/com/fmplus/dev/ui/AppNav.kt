@@ -191,7 +191,7 @@ private fun DrawerContent(navController: NavHostController, drawerState: android
         ) {
             Text("Файловый менеджер +", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Medium)
             Spacer(Modifier.height(4.dp))
-            Text("Dev Edition • версия 1.0.0", color = Color(0xFFBDBDBD), fontSize = 12.sp)
+            Text("Dev Edition • PuskSoft • версия 1.0.0", color = Color(0xFFBDBDBD), fontSize = 12.sp)
         }
         Spacer(Modifier.height(8.dp))
         DRAWER_ITEMS.forEach { item ->

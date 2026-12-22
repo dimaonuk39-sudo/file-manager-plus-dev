@@ -1,5 +1,9 @@
 # Файловый менеджер + (Dev Edition)
 
+[![Android CI](https://github.com/PuskSoft/file-manager-plus-dev/actions/workflows/android.yml/badge.svg)](https://github.com/PuskSoft/file-manager-plus-dev/actions/workflows/android.yml)
+
+**PuskSoft** — корпорация-разработчик. © 2026 PuskSoft. Лицензия MIT.
+
 Продвинутый файловый менеджер для разработчиков на **Kotlin + Jetpack Compose + Material 3**.
 Интерфейс полностью на русском языке. Дизайн главного экрана повторяет референс: тёмно-графитовый
 TopAppBar `#1F1F1F`, оранжевая корона `#FFA000`, белый фон и сетка из 14 плиток с векторными иконками.
@@ -29,6 +33,10 @@ TopAppBar `#1F1F1F`, оранжевая корона `#FFA000`, белый фо�
     и терминала, проверка `su -c id`, быстрый переход в `/system`, `/data`, `/data/local/tmp`, `/proc`, `/vendor`, `/etc`.
 - **Хранение**: локальные файлы через `java.io.File` + `MANAGE_EXTERNAL_STORAGE`, SAF через `DocumentFile`,
   медиакатегории через `MediaStore`, настройки — в Jetpack DataStore.
+
+## Разработчик
+
+Проект развивается корпорацией **PuskSoft**. Copyright © 2026 PuskSoft, лицензия [MIT](LICENSE).
 
 ## Структура проекта
 
@@ -125,11 +133,14 @@ Android-контекстных зависимостей, кроме `AndroidView
 Репозиторий уже инициализирован (`git init`, ветка `main`, первый коммит). Осталось создать удалённый
 репозиторий и отправить код:
 
-1. Создайте пустой репозиторий на GitHub (без README, .gitignore и лицензии), например `file-manager-plus-dev`.
-2. Привяжите его и отправьте ветку:
+1. Создайте организацию **PuskSoft** на GitHub (если её ещё нет: аватар → Your organizations → New organization) —
+   либо используйте личный аккаунт, тогда в ссылках ниже замените `PuskSoft` на свой логин.
+2. Создайте в ней пустой публичный репозиторий `file-manager-plus-dev`
+   (без README, .gitignore и лицензии — они уже есть в проекте).
+3. Привяжите его и отправьте ветку:
 
 ```powershell
-git remote add origin https://github.com/<ВАШ_ЛОГИН>/file-manager-plus-dev.git
+git remote add origin https://github.com/PuskSoft/file-manager-plus-dev.git
 git push -u origin main
 ```
 
